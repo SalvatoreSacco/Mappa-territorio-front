@@ -7,6 +7,7 @@ import {
   Operatore,
   Categoria,
 } from '@/types';
+import { getAuthHeaders } from './auth';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
 
@@ -64,7 +65,7 @@ export async function createUser(data: {
 }): Promise<User> {
   const res = await fetch(`${API_BASE}/users`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
     body: JSON.stringify(data),
   });
   if (!res.ok) throw new Error('Failed to create user');
@@ -81,7 +82,7 @@ export async function updateUser(
 ): Promise<User> {
   const res = await fetch(`${API_BASE}/users/${id}`, {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
     body: JSON.stringify(data),
   });
   if (!res.ok) throw new Error(`Failed to update user ${id}`);
@@ -91,6 +92,7 @@ export async function updateUser(
 export async function deleteUser(id: number): Promise<void> {
   const res = await fetch(`${API_BASE}/users/${id}`, {
     method: 'DELETE',
+    headers: getAuthHeaders(),
   });
   if (!res.ok) throw new Error(`Failed to delete user ${id}`);
 }
@@ -114,7 +116,7 @@ export async function createAssegnazione(
 ): Promise<Assegnazione> {
   const res = await fetch(`${API_BASE}/assegnazioni`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
     body: JSON.stringify({ user_id, comune_id }),
   });
   if (!res.ok) throw new Error('Failed to create assegnazione');
@@ -124,6 +126,7 @@ export async function createAssegnazione(
 export async function deleteAssegnazione(id: number): Promise<void> {
   const res = await fetch(`${API_BASE}/assegnazioni/${id}`, {
     method: 'DELETE',
+    headers: getAuthHeaders(),
   });
   if (!res.ok) throw new Error(`Failed to delete assegnazione ${id}`);
 }
@@ -143,7 +146,7 @@ export async function createOperatore(data: {
 }): Promise<Operatore> {
   const res = await fetch(`${API_BASE}/operatori`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
     body: JSON.stringify(data),
   });
   await throwIfNotOk(res, 'POST /operatori');
@@ -156,7 +159,7 @@ export async function updateOperatore(
 ): Promise<Operatore> {
   const res = await fetch(`${API_BASE}/operatori/${id}`, {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
     body: JSON.stringify(data),
   });
   await throwIfNotOk(res, `PUT /operatori/${id}`);
@@ -164,7 +167,10 @@ export async function updateOperatore(
 }
 
 export async function deleteOperatore(id: number): Promise<void> {
-  const res = await fetch(`${API_BASE}/operatori/${id}`, { method: 'DELETE' });
+  const res = await fetch(`${API_BASE}/operatori/${id}`, {
+    method: 'DELETE',
+    headers: getAuthHeaders(),
+  });
   await throwIfNotOk(res, `DELETE /operatori/${id}`);
 }
 
@@ -178,7 +184,7 @@ export async function getCategorie(): Promise<Categoria[]> {
 export async function createCategoria(nome: string): Promise<Categoria> {
   const res = await fetch(`${API_BASE}/categorie`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
     body: JSON.stringify({ nome }),
   });
   await throwIfNotOk(res, 'POST /categorie');
@@ -188,7 +194,7 @@ export async function createCategoria(nome: string): Promise<Categoria> {
 export async function updateCategoria(id: number, nome: string): Promise<Categoria> {
   const res = await fetch(`${API_BASE}/categorie/${id}`, {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
     body: JSON.stringify({ nome }),
   });
   await throwIfNotOk(res, `PUT /categorie/${id}`);
@@ -196,16 +202,18 @@ export async function updateCategoria(id: number, nome: string): Promise<Categor
 }
 
 export async function deleteCategoria(id: number): Promise<void> {
-  const res = await fetch(`${API_BASE}/categorie/${id}`, { method: 'DELETE' });
+  const res = await fetch(`${API_BASE}/categorie/${id}`, {
+    method: 'DELETE',
+    headers: getAuthHeaders(),
+  });
   await throwIfNotOk(res, `DELETE /categorie/${id}`);
 }
 
 // Import endpoints
-export async function importTrapani(filePath: string): Promise<ImportResponse> {
+export async function importTrapani(): Promise<ImportResponse> {
   const res = await fetch(`${API_BASE}/import/trapani`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ filePath }),
+    headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
   });
   if (!res.ok) throw new Error('Failed to import comuni');
   return res.json();

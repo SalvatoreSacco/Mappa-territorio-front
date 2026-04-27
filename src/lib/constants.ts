@@ -22,7 +22,7 @@ export const DISTRETTI: Record<number, { nome: string; color: string; comuni: st
   50: {
     nome: 'Distretto 50 – Trapani',
     color: '#ef4444',
-    comuni: ['trapani', 'erice', 'valderice', 'custonaci', 'san vito lo capo', 'paceco', 'misiliscemi', 'favignana'],
+    comuni: ['trapani', 'erice', 'valderice', 'custonaci', 'san vito lo capo', 'paceco', 'misiliscemi', 'favignana', 'buseto palizzolo'],
   },
   51: {
     nome: 'Distretto 51 – Marsala',
