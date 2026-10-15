@@ -69,7 +69,7 @@ export interface Operatore {
   nome: string;
   cognome: string;
   categoria: Categoria;
-  comune: ComuneRef;
+  comuni: ComuneRef[];
 }
 
 // Formato restituito da GET /comuni/:id/operatori (già raggruppato per categoria)

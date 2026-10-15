@@ -16,7 +16,7 @@ export function useComuniData() {
   );
 
   return {
-    comuni: data || [],
+    comuni: (data ?? []).slice().sort((a, b) => a.nome.localeCompare(b.nome, 'it')),
     isLoading,
     isError: !!error,
     error,

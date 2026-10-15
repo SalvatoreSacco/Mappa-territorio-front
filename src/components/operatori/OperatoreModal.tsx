@@ -13,7 +13,7 @@ const schema = z.object({
   nome: z.string().min(1, 'Il nome è obbligatorio'),
   cognome: z.string().min(1, 'Il cognome è obbligatorio'),
   categoriaId: z.coerce.number().min(1, 'Seleziona una categoria'),
-  comuneId: z.coerce.number().min(1, 'Seleziona un comune'),
+  comuniIds: z.array(z.coerce.number()).min(1, 'Seleziona almeno un comune'),
 });
 
 type FormData = z.infer<typeof schema>;
@@ -43,10 +43,14 @@ export default function OperatoreModal({
     register,
     handleSubmit,
     reset,
+    setValue,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm<FormData>({
     resolver: zodResolver(schema),
   });
+
+  const selectedComuniIds: number[] = watch('comuniIds') ?? [];
 
   useEffect(() => {
     if (open) {
@@ -57,12 +61,20 @@ export default function OperatoreModal({
               nome: operatore.nome,
               cognome: operatore.cognome,
               categoriaId: operatore.categoria.id,
-              comuneId: operatore.comune.id,
+              comuniIds: operatore.comuni.map((c) => c.id),
             }
-          : { nome: '', cognome: '', categoriaId: 0, comuneId: 0 }
+          : { nome: '', cognome: '', categoriaId: 0, comuniIds: [] }
       );
     }
   }, [open, operatore, reset]);
+
+  const toggleComune = (id: number) => {
+    const current = selectedComuniIds;
+    const next = current.includes(id)
+      ? current.filter((x) => x !== id)
+      : [...current, id];
+    setValue('comuniIds', next, { shouldValidate: true });
+  };
 
   const onSubmit = async (data: FormData) => {
     try {
@@ -92,20 +104,6 @@ export default function OperatoreModal({
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Nome
-                </label>
-                <input
-                  {...register('nome')}
-                  className={inputClass}
-                  placeholder="Mario"
-                />
-                {errors.nome && (
-                  <p className="text-red-600 text-xs mt-1">{errors.nome.message}</p>
-                )}
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
                   Cognome
                 </label>
                 <input
@@ -115,6 +113,20 @@ export default function OperatoreModal({
                 />
                 {errors.cognome && (
                   <p className="text-red-600 text-xs mt-1">{errors.cognome.message}</p>
+                )}
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Nome
+                </label>
+                <input
+                  {...register('nome')}
+                  className={inputClass}
+                  placeholder="Mario"
+                />
+                {errors.nome && (
+                  <p className="text-red-600 text-xs mt-1">{errors.nome.message}</p>
                 )}
               </div>
             </div>
@@ -141,21 +153,34 @@ export default function OperatoreModal({
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Comune
+                Comuni{' '}
+                {selectedComuniIds.length > 0 && (
+                  <span className="text-blue-600 font-normal">
+                    ({selectedComuniIds.length} selezionati)
+                  </span>
+                )}
               </label>
-              <select
-                {...register('comuneId')}
-                className={`${inputClass} bg-white`}
-              >
-                <option value={0}>Seleziona comune...</option>
-                {comuni.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.nome}
-                  </option>
-                ))}
-              </select>
-              {errors.comuneId && (
-                <p className="text-red-600 text-xs mt-1">{errors.comuneId.message}</p>
+              <div className="border border-gray-300 rounded-lg max-h-40 overflow-y-auto divide-y divide-gray-100">
+                {comuni.map((c) => {
+                  const checked = selectedComuniIds.includes(c.id);
+                  return (
+                    <label
+                      key={c.id}
+                      className="flex items-center gap-2 px-3 py-2 cursor-pointer hover:bg-gray-50 transition-colors"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => toggleComune(c.id)}
+                        className="accent-blue-600"
+                      />
+                      <span className="text-sm text-gray-800">{c.nome}</span>
+                    </label>
+                  );
+                })}
+              </div>
+              {errors.comuniIds && (
+                <p className="text-red-600 text-xs mt-1">{errors.comuniIds.message}</p>
               )}
             </div>
 

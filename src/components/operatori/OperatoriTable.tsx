@@ -32,9 +32,9 @@ export default function OperatoriTable({
 
   const filtered = operatori.filter(
     (o) =>
-      `${o.nome} ${o.cognome}`.toLowerCase().includes(search.toLowerCase()) ||
+      `${o.cognome} ${o.nome}`.toLowerCase().includes(search.toLowerCase()) ||
       o.categoria.nome.toLowerCase().includes(search.toLowerCase()) ||
-      o.comune.nome.toLowerCase().includes(search.toLowerCase())
+      o.comuni.some((c) => c.nome.toLowerCase().includes(search.toLowerCase()))
   );
 
   const handleOpenNew = () => {
@@ -51,7 +51,7 @@ export default function OperatoriTable({
     nome: string;
     cognome: string;
     categoriaId: number;
-    comuneId: number;
+    comuniIds: number[];
   }) => {
     if (editing) {
       await updateOperatore(editing.id, data);
@@ -119,13 +119,24 @@ export default function OperatoriTable({
               <tbody className="divide-y divide-gray-100">
                 {filtered.map((op) => (
                   <tr key={op.id} className="hover:bg-gray-50 transition-colors">
-                    <td className="px-4 py-3 font-medium text-gray-900">{op.nome} {op.cognome}</td>
+                    <td className="px-4 py-3 font-medium text-gray-900">{op.cognome} {op.nome}</td>
                     <td className="px-4 py-3">
                       <span className="inline-block bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded-full">
                         {op.categoria.nome}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-gray-600">{op.comune.nome}</td>
+                    <td className="px-4 py-3 text-gray-600">
+                      {op.comuni.length === 0
+                        ? <span className="text-gray-400 italic">Nessuno</span>
+                        : op.comuni.map((c) => (
+                            <span
+                              key={c.id}
+                              className="inline-block bg-gray-100 text-gray-700 text-xs px-2 py-0.5 rounded mr-1 mb-0.5"
+                            >
+                              {c.nome}
+                            </span>
+                          ))}
+                    </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-1 justify-end">
                         <button
@@ -171,7 +182,7 @@ export default function OperatoriTable({
         <DeleteConfirmDialog
           open={!!deleteTarget}
           onOpenChange={(open) => !open && setDeleteTarget(null)}
-          nome={deleteTarget.nome}
+          nome={`${deleteTarget.cognome} ${deleteTarget.nome}`}
           onConfirm={handleDelete}
           isDeleting={isDeleting}
         />

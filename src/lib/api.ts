@@ -142,7 +142,7 @@ export async function createOperatore(data: {
   nome: string;
   cognome: string;
   categoriaId: number;
-  comuneId: number;
+  comuniIds: number[];
 }): Promise<Operatore> {
   const res = await fetch(`${API_BASE}/operatori`, {
     method: 'POST',
@@ -155,7 +155,7 @@ export async function createOperatore(data: {
 
 export async function updateOperatore(
   id: number,
-  data: { nome: string; cognome: string; categoriaId: number; comuneId: number }
+  data: { nome: string; cognome: string; categoriaId: number; comuniIds: number[] }
 ): Promise<Operatore> {
   const res = await fetch(`${API_BASE}/operatori/${id}`, {
     method: 'PUT',
